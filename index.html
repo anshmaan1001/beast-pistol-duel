@@ -15,20 +15,16 @@
   <div class="noise"></div>
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-mark">B</span><span>BEAST<span class="brand-accent">ARENA</span></span></a>
-    <div class="top-meta"><span class="live-dot"></span> ARENA SYSTEMS ONLINE <span class="divider">/</span> <span>v0.1 ALPHA</span></div>
+    <div class="top-meta"><span class="live-dot"></span> ARENA SYSTEMS ONLINE <span class="divider">/</span> <span>v0.2 ONLINE ALPHA</span></div>
     <button class="sound-toggle" id="soundToggle" aria-label="Toggle sound">♫ <span>SOUND ON</span></button>
   </header>
-
   <main class="shell">
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-line"></span> THE GUNS HAVE ENTERED THE ARENA</p>
         <h1>NO HANDS.<br><span>NO MERCY.</span></h1>
         <p class="hero-sub">Two guns. One arena. Pure recoil-powered chaos.</p>
-        <div class="hero-actions">
-          <button class="primary-btn" id="playBtn">ENTER THE ARENA <span>↗</span></button>
-          <button class="text-btn" id="howBtn">HOW TO PLAY <span>↓</span></button>
-        </div>
+        <div class="hero-actions"><button class="primary-btn" id="playBtn">ENTER THE ARENA <span>↗</span></button><button class="text-btn" id="howBtn">HOW TO PLAY <span>↓</span></button></div>
         <div class="stats-row"><div><strong>1v1</strong><small>DUEL MODE</small></div><i></i><div><strong>100%</strong><small>COSMETIC SKINS</small></div><i></i><div><strong>0</strong><small>CHARACTERS</small></div></div>
       </div>
       <div class="arena-art" aria-label="Two cartoon guns facing each other in an arena">
@@ -36,32 +32,35 @@
         <div class="art-label label-left">PLAYER 01 <b>●</b></div><div class="art-label label-right"><b>●</b> PLAYER 02</div>
         <div class="gun gun-left"><div class="gun-barrel"></div><div class="gun-body"><span></span></div><div class="gun-grip"></div><div class="gun-sight"></div></div>
         <div class="gun gun-right"><div class="gun-barrel"></div><div class="gun-body"><span></span></div><div class="gun-grip"></div><div class="gun-sight"></div></div>
-        <div class="vs">VS</div><div class="spark spark-a">✦</div><div class="spark spark-b">✧</div>
-        <div class="art-floor"></div>
-        <div class="art-caption">RECOIL IS YOUR WEAPON <span>✦</span></div>
+        <div class="vs">VS</div><div class="spark spark-a">✦</div><div class="spark spark-b">✧</div><div class="art-floor"></div><div class="art-caption">RECOIL IS YOUR WEAPON <span>✦</span></div>
       </div>
     </section>
-
     <section class="play-panel" id="playPanel">
-      <div class="section-head"><div><p class="eyebrow">CHOOSE YOUR BATTLE</p><h2>SELECT GAME MODE</h2></div><span class="alpha-tag">ALPHA BUILD</span></div>
+      <div class="section-head"><div><p class="eyebrow">CHOOSE YOUR BATTLE</p><h2>SELECT GAME MODE</h2></div><span class="alpha-tag">ONLINE ALPHA</span></div>
       <div class="mode-grid">
-        <article class="mode-card featured"><div class="mode-icon">⚡</div><div class="mode-content"><span class="mode-kicker">FAST MATCH</span><h3>QUICK DUEL</h3><p>Practice against a local rival while online matchmaking is being connected.</p><button class="mode-btn" id="quickBtn">START PRACTICE <span>→</span></button></div><span class="card-number">01</span></article>
-        <article class="mode-card"><div class="mode-icon">⌘</div><div class="mode-content"><span class="mode-kicker">PLAY WITH FRIENDS</span><h3>PRIVATE ROOM</h3><p>Create a room code and invite a friend. Online room service will be enabled after backend setup.</p><button class="mode-btn outline" id="privateBtn">PRIVATE ROOM <span>→</span></button></div><span class="card-number">02</span></article>
+        <article class="mode-card featured"><div class="mode-icon">⚡</div><div class="mode-content"><span class="mode-kicker">FAST MATCH</span><h3>LOCAL PRACTICE</h3><p>Try the recoil duel locally on one device while matchmaking is developed.</p><button class="mode-btn" id="quickBtn">START PRACTICE <span>→</span></button></div><span class="card-number">01</span></article>
+        <article class="mode-card"><div class="mode-icon">⌘</div><div class="mode-content"><span class="mode-kicker">PLAY WITH FRIENDS</span><h3>PRIVATE ROOM</h3><p>Create a room code or join your friend's six-character invite code.</p><button class="mode-btn outline" id="privateBtn">OPEN PRIVATE ROOM <span>→</span></button></div><span class="card-number">02</span></article>
       </div>
-      <div class="room-box hidden" id="roomBox"><div><span class="mode-kicker">PRIVATE ROOM</span><h3>YOUR BATTLE CODE</h3><p>Room codes become shareable when online multiplayer is configured.</p></div><button class="copy-code" id="copyCode" disabled>ONLINE SETUP REQUIRED</button></div>
+      <div class="room-box hidden" id="roomBox">
+        <div class="room-actions">
+          <div><span class="mode-kicker">HOST A MATCH</span><h3>CREATE PRIVATE ROOM</h3><p>Make a room and share its code with one friend.</p><button class="mode-btn" id="createRoomBtn">CREATE ROOM <span>→</span></button></div>
+          <div class="join-room"><span class="mode-kicker">JOIN A FRIEND</span><h3>ENTER ROOM CODE</h3><input id="roomCodeInput" maxlength="6" placeholder="ABC123" autocomplete="off" aria-label="Room code"><button class="mode-btn outline" id="joinRoomBtn">JOIN ROOM <span>→</span></button></div>
+        </div>
+        <div class="room-status" id="roomStatus" role="status">Connect to create or join an online room.</div>
+        <div class="room-invite hidden" id="roomInvite"><span class="mode-kicker">SHARE THIS CODE WITH YOUR FRIEND</span><strong id="roomCodeDisplay">------</strong><button class="copy-code" id="copyCode">COPY CODE</button><span id="roomWait">Waiting for Player 2…</span><button class="primary-btn hidden" id="startOnlineBtn">START ONLINE DUEL ↗</button></div>
+      </div>
     </section>
-
     <section class="game-section hidden" id="gameSection">
-      <div class="game-top"><div><p class="eyebrow">PRACTICE SIMULATION</p><h2>THE DUEL PIT</h2></div><button class="back-btn" id="backBtn">← BACK TO MENU</button></div>
+      <div class="game-top"><div><p class="eyebrow" id="gameModeLabel">PRACTICE SIMULATION</p><h2>THE DUEL PIT</h2></div><button class="back-btn" id="backBtn">← BACK TO MENU</button></div>
       <div class="game-hud"><div><small>PLAYER 01</small><strong id="p1Score">0</strong></div><span>ROUND <b>01</b></span><div class="right"><small>PLAYER 02</small><strong id="p2Score">0</strong></div></div>
       <div class="canvas-wrap"><canvas id="gameCanvas" width="1000" height="440"></canvas><div class="canvas-hint" id="canvasHint">PRESS A / L TO FIRE</div></div>
       <div class="controls"><span><kbd>A</kbd> PLAYER 1 FIRE</span><span><kbd>L</kbd> PLAYER 2 FIRE</span><span>SPACE <small>RESTART ROUND</small></span><span class="touch-controls"><button id="fireLeft">FIRE LEFT</button><button id="fireRight">FIRE RIGHT</button></span></div>
-      <p class="practice-note">Local two-player practice only — online play is not active in this alpha.</p>
+      <p class="practice-note" id="gameNote">Local two-player practice — no humans or characters appear in the arena.</p>
     </section>
-
     <section class="how-section hidden" id="howSection"><div><p class="eyebrow">EASY TO LEARN. HARD TO MASTER.</p><h2>RECOIL IS EVERYTHING.</h2></div><p>Fire to launch a projectile — the recoil pushes your gun backward. Use that movement to stay balanced, aim, and knock your rival out of the arena. Every cosmetic skin shares identical gameplay stats.</p></section>
   </main>
   <footer><span>© 2026 BEAST ARENA</span><span>BUILT FOR THE BOLD <b>✦</b></span><span>NO CHARACTERS. JUST COMBAT.</span></footer>
   <script src="game.js"></script>
+  <script type="module" src="supabase.js"></script>
 </body>
 </html>
