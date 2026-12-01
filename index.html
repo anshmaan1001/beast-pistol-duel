@@ -52,12 +52,12 @@
     </section>
     <section class="game-section hidden" id="gameSection">
       <div class="game-top"><div><p class="eyebrow" id="gameModeLabel">PRACTICE SIMULATION</p><h2>THE DUEL PIT</h2></div><button class="back-btn" id="backBtn">← BACK TO MENU</button></div>
-      <div class="game-hud"><div><small>PLAYER 01</small><strong id="p1Score">0</strong></div><span>ROUND <b>01</b></span><div class="right"><small>PLAYER 02</small><strong id="p2Score">0</strong></div></div>
+      <div class="game-hud"><div><small>PLAYER 01</small><strong id="p1Score">0</strong></div><span>ROUND <b id="roundNumber">01</b></span><div class="right"><small>PLAYER 02</small><strong id="p2Score">0</strong></div></div>
       <div class="canvas-wrap"><canvas id="gameCanvas" width="1000" height="440"></canvas><div class="canvas-hint" id="canvasHint">PRESS A / L TO FIRE</div></div>
-      <div class="controls"><span><kbd>A</kbd> PLAYER 1 FIRE</span><span><kbd>L</kbd> PLAYER 2 FIRE</span><span>SPACE <small>RESTART ROUND</small></span><span class="touch-controls"><button id="fireLeft">FIRE LEFT</button><button id="fireRight">FIRE RIGHT</button></span></div>
+      <div class="controls"><span><kbd>A</kbd> P1 FIRE · <kbd>Q/E</kbd> AIM</span><span><kbd>L</kbd> P2 FIRE · <kbd>J/K</kbd> AIM</span><span>DRAG ON ARENA <small>AIM GUN</small></span><span>SPACE <small>NEXT ROUND</small></span><span class="touch-controls"><button id="fireLeft">FIRE LEFT</button><button id="fireRight">FIRE RIGHT</button></span></div>
       <p class="practice-note" id="gameNote">Local two-player practice — no humans or characters appear in the arena.</p>
     </section>
-    <section class="how-section hidden" id="howSection"><div><p class="eyebrow">EASY TO LEARN. HARD TO MASTER.</p><h2>RECOIL IS EVERYTHING.</h2></div><p>Fire to launch a projectile — the recoil pushes your gun backward. Use that movement to stay balanced, aim, and knock your rival out of the arena. Every cosmetic skin shares identical gameplay stats.</p></section>
+    <section class="how-section hidden" id="howSection"><div><p class="eyebrow">EASY TO LEARN. HARD TO MASTER.</p><h2>RECOIL IS EVERYTHING.</h2></div><p>Tap to fire. Every shot launches your gun backward with physical recoil and spin. Aim, flip, bounce, dodge and hit the rival gun. Every cosmetic skin shares identical gameplay stats.</p></section>
   </main>
   <footer><span>© 2026 BEAST ARENA</span><span>BUILT FOR THE BOLD <b>✦</b></span><span>NO CHARACTERS. JUST COMBAT.</span></footer>
   <script src="game.js"></script>
