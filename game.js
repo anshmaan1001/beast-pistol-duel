@@ -24,6 +24,7 @@ function makeGun(x, dir, color, accent) {
   return {x,y:245,vx:0,vy:0,angle:dir===1?-.08:Math.PI+.08,av:0,dir,color,accent,hp:100,flash:0,cooldown:0,hit:0,trail:[],id:dir===1?0:1,grounded:false};
 }
 function resetRound() {
+  $("roundNumber").textContent = String(round).padStart(2,"0");
   guns = [makeGun(205,1,"#ff713d","#ffc078"),makeGun(795,-1,"#53dce5","#b7fbff")];
   bullets = []; particles = []; sparks = []; shake = 0; roundOver = false;
   $("canvasHint").textContent = onlineSlot ? "YOUR GUN: AIM + FIRE  •  PLAYER " + onlineSlot : "A / L FIRE  •  Q/E AND J/K AIM";
@@ -80,7 +81,7 @@ function key(e){
   const k=e.key.toLowerCase();
   if(["a","l"," ","q","e","j","k"].includes(k))e.preventDefault();
   if(!running)return;
-  if(k===" "&&!onlineSlot){resetRound();return;}
+  if(k===" "&&!onlineSlot){if(roundOver)round++;resetRound();return;}
   if(onlineSlot){
     const i=onlineSlot-1;
     if((i===0&&k==="a")||(i===1&&k==="l"))fire(i);
