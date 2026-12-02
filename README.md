@@ -6,7 +6,8 @@ BEAST ARENA is a cartoon-style, recoil-driven gun duel game. Guns are the only c
 
 ## Current alpha
 
-- Responsive landing page and local two-player practice mode
+- Responsive landing page, local two-player practice mode, and solo AI bot mode
+- Three bot difficulty levels: Easy, Medium, and Hard
 - Private online room creation and joining with a six-character code
 - Supabase anonymous player sessions and Realtime room events
 - Recoil, gravity, rotation, projectile hits, health bars and scoring
