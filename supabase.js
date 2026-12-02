@@ -42,6 +42,9 @@ async function connectRoom(roomId, roomCode, playerSlot, hostId) {
       if (payload?.type === "start") {
         launchOnlineGame();
       }
+      if (payload?.type === "skin" && payload.player_slot !== slot) {
+        window.beastApplySkin?.(payload.player_slot, payload.skin_id);
+      }
       if (payload?.type === "win" && payload.winner_slot !== slot) {
         window.beastRemoteWin?.(payload.winner_slot);
       }
@@ -107,6 +110,12 @@ $("startOnlineBtn").addEventListener("click", async () => {
   if (updateError) return status(updateError.message, "error");
   await roomChannel.send({ type: "broadcast", event: "game_event", payload: { type: "start" } });
   launchOnlineGame();
+});
+window.addEventListener("beast:skin", async (event) => {
+  if (!isOnline || !roomChannel) return;
+  const skinId=event.detail?.skinId, playerSlot=event.detail?.playerSlot;
+  if (playerSlot !== slot || !["classic","ice","toxic","royal","gold","stealth"].includes(skinId)) return;
+  await roomChannel.send({type:"broadcast",event:"game_event",payload:{type:"skin",player_slot:slot,skin_id:skinId}});
 });
 window.addEventListener("beast:win", async (event) => {
   if (!isOnline || !roomChannel) return;
