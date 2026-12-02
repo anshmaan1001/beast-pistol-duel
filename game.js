@@ -166,6 +166,22 @@ function draw(){
   }
   ctx.restore();
 }
+function finishRound(winnerSlot, broadcast=false){
+  if(roundOver)return;
+  const loserSlot=winnerSlot===1?2:1;
+  if(guns[loserSlot-1])guns[loserSlot-1].hp=0;
+  roundOver=true;
+  scores[winnerSlot-1]++;
+  $("p1Score").textContent=scores[0];
+  $("p2Score").textContent=scores[1];
+  $("canvasHint").textContent="PLAYER "+winnerSlot+" WINS — PRESS SPACE";
+  if(broadcast && onlineSlot){
+    window.dispatchEvent(new CustomEvent("beast:win",{detail:{winnerSlot}}));
+  }
+}
+window.beastRemoteWin = winnerSlot => {
+  if(winnerSlot===1||winnerSlot===2)finishRound(winnerSlot,false);
+};
 function damage(target,amount,bullet){
   target.hp=0; // One clean bullet hit eliminates the gun.
   target.vx+=bullet.vx*.32;target.vy+=bullet.vy*.25-1.4;
@@ -173,9 +189,8 @@ function damage(target,amount,bullet){
   burst(bullet.x,bullet.y,"#ffe08a",20,6);
   beep(68,.13,"triangle",.06);
   if(target.hp<=0&&!roundOver){
-    roundOver=true;const winner=target.id===0?1:0;scores[winner]++;
-    $("p1Score").textContent=scores[0];$("p2Score").textContent=scores[1];
-    $("canvasHint").textContent=(winner===0?"PLAYER 1":"PLAYER 2")+" WINS — PRESS SPACE";
+    const winnerSlot=target.id===0?2:1;
+    finishRound(winnerSlot,true);
   }
 }
 function update(dt){
