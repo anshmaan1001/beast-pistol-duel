@@ -59,7 +59,7 @@ const rand = (a,b) => a + Math.random() * (b-a);
 const angleDiff = (a,b) => Math.atan2(Math.sin(b-a),Math.cos(b-a));
 
 function makeGun(x, dir, color, accent) {
-  return {x,y:560,vx:0,vy:0,angle:dir===1?-.08:Math.PI+.08,av:0,dir,color,accent,hp:1,flash:0,cooldown:0,hit:0,trail:[],id:dir===1?0:1,grounded:false};
+  return {x,y:560,vx:0,vy:0,slide:0,angle:dir===1?-.08:Math.PI+.08,av:0,dir,color,accent,hp:1,flash:0,cooldown:0,hit:0,trail:[],id:dir===1?0:1,grounded:false};
 }
 function resetRound() {
   $("roundNumber").textContent = String(round).padStart(2,"0");
@@ -90,14 +90,23 @@ function stopGame(){running=false;cancelAnimationFrame(raf);}
 function beep(freq=180,duration=.07,type="square",volume=.04){
   if(!soundOn)return;
   try{
-    audio=audio||(window.AudioContext||window.webkitAudioContext)&&new(window.AudioContext||window.webkitAudioContext)();
+    audio=audio||((window.AudioContext||window.webkitAudioContext)&&new(window.AudioContext||window.webkitAudioContext)());
     if(!audio)return;
     if(audio.state==="suspended")audio.resume();
-    const o=audio.createOscillator(),g=audio.createGain();
-    o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);
-    g.gain.setValueAtTime(volume,audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
-    o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration);
+    const now=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,now);
+    o.frequency.exponentialRampToValueAtTime(Math.max(35,freq*.38),now+duration);
+    g.gain.setValueAtTime(volume,now);g.gain.exponentialRampToValueAtTime(.001,now+duration);
+    o.connect(g);g.connect(audio.destination);o.start(now);o.stop(now+duration);
+    // Short synthesized noise transient gives the shot a punchy mechanical crack.
+    if(freq<150){
+      const length=Math.floor(audio.sampleRate*.075),buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);
+      for(let n=0;n<length;n++)data[n]=(Math.random()*2-1)*Math.pow(1-n/length,2);
+      const noise=audio.createBufferSource(),filter=audio.createBiquadFilter(),ng=audio.createGain();
+      noise.buffer=buffer;filter.type="lowpass";filter.frequency.value=2400;
+      ng.gain.setValueAtTime(volume*.72,now);ng.gain.exponentialRampToValueAtTime(.001,now+.075);
+      noise.connect(filter);filter.connect(ng);ng.connect(audio.destination);noise.start(now);
+    }
   }catch{}
 }
 function muzzle(g){return{x:g.x+Math.cos(g.angle)*40,y:g.y+Math.sin(g.angle)*40};}
@@ -118,7 +127,7 @@ function fire(i,remote=false){
   g.vx-=dir.x*impulse;g.vy-=dir.y*impulse;
   g.vy-=6.8; // deliberate upward lift: recoil sends the pistol airborne
   g.av+=dir.x*.17+rand(-.055,.055);
-  g.cooldown=11;g.flash=7;g.hit=0;shake=Math.max(shake,3.5);
+  g.cooldown=11;g.flash=9;g.slide=8;g.hit=0;shake=Math.max(shake,4.5);
   burst(m.x,m.y,g.accent,11,5.4);
   beep(105+i*28,.095,"sawtooth",.055);
   if(!remote)window.dispatchEvent(new CustomEvent("beast:fire",{detail:{playerSlot:i+1}}));
@@ -162,13 +171,13 @@ function drawGun(g){
   // Slide and barrel
   ctx.fillStyle="#111827";roundedRect(-38,-15,88,30,6);
   const grad=ctx.createLinearGradient(0,-16,0,14);grad.addColorStop(0,g.accent);grad.addColorStop(.48,g.color);grad.addColorStop(1,"#263347");
-  ctx.fillStyle=grad;roundedRect(-34,-13,66,25,5);
-  ctx.fillStyle="#d9e3ed";roundedRect(25,-9,42,18,3);
-  ctx.fillStyle="#64748b";roundedRect(31,-6,33,12,2);
-  ctx.fillStyle="#0b1220";roundedRect(42,-4,23,8,2);
+  ctx.fillStyle=grad;roundedRect(-34-g.slide*1.15,-13,66,25,5);
+  ctx.fillStyle="#d9e3ed";roundedRect(25-g.slide*1.15,-9,42,18,3);
+  ctx.fillStyle="#64748b";roundedRect(31-g.slide*1.15,-6,33,12,2);
+  ctx.fillStyle="#0b1220";roundedRect(42-g.slide*1.15,-4,23,8,2);
   // Ejection port, slide grooves and sight
-  ctx.shadowBlur=0;ctx.fillStyle="#202a3b";roundedRect(-8,-7,20,12,2);
-  ctx.fillStyle="#f8fafc";ctx.globalAlpha=.72;ctx.fillRect(-27,-10,3,19);ctx.fillRect(-21,-10,2,19);ctx.globalAlpha=1;
+  ctx.shadowBlur=0;ctx.fillStyle="#202a3b";roundedRect(-8-g.slide*1.15,-7,20,12,2);
+  ctx.fillStyle="#f8fafc";ctx.globalAlpha=.72;ctx.fillRect(-27-g.slide*1.15,-10,3,19);ctx.fillRect(-21-g.slide*1.15,-10,2,19);ctx.globalAlpha=1;
   ctx.fillStyle=g.accent;roundedRect(5,-18,13,5,2);
   ctx.fillStyle="#0b1220";roundedRect(-29,-18,10,5,2);
   // Trigger guard and grip
@@ -266,7 +275,7 @@ function damage(target,amount,bullet){
 function update(dt){
   const step=Math.min(dt/16.667,2.2);arenaTime+=step;
   guns.forEach((g,i)=>{
-    g.cooldown=Math.max(0,g.cooldown-step);g.flash=Math.max(0,g.flash-step);g.hit=Math.max(0,g.hit-step);
+    g.cooldown=Math.max(0,g.cooldown-step);g.flash=Math.max(0,g.flash-step);g.slide=Math.max(0,g.slide-step*1.5);g.hit=Math.max(0,g.hit-step);
     if(g.hp<=0)return;
     // Both pistols automatically track one another: Space is the only gameplay key.
     const rival=guns[1-i];
