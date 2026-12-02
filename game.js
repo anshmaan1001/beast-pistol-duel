@@ -84,7 +84,7 @@ function setupSkinPicker() {
     selectedSkin=select.value;
     try { localStorage.setItem("beast-gun-skin",selectedSkin); } catch {}
     if (guns.length) applySkinToGun(onlineSlot || 1,selectedSkin);
-    if (botMode && guns.length) applySkinToGun(1,selectedSkin);
+    if (botMode && guns.length) applySkinToGun(onlineSlot || 1,selectedSkin);
     window.dispatchEvent(new CustomEvent("beast:skin",{detail:{skinId:selectedSkin,playerSlot:onlineSlot || 1}}));
     equip.textContent="EQUIPPED ✓"; setTimeout(()=>equip.textContent="EQUIP SKIN",1100);
   });
