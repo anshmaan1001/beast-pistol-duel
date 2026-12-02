@@ -21,3 +21,7 @@
 .game-section:fullscreen .canvas-wrap canvas{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
 .game-section:fullscreen .practice-note{margin-bottom:0}
 @media(max-width:650px){.game-top-actions{gap:6px}.fullscreen-btn{padding:10px 8px;font-size:9px}.game-section:fullscreen{padding:10px}.game-section:fullscreen .game-top h2{font-size:25px}.game-section:fullscreen .canvas-wrap canvas{width:100%;height:auto;max-height:calc(100vh - 270px)}}
+
+/* Solo AI bot mode */
+.mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.bot-card{border-color:#5ce1e655;background:linear-gradient(135deg,#12252b,#111827 72%)}.bot-card .mode-icon{background:#5ce1e61b;color:var(--cyan);border-color:#5ce1e655}.difficulty-label{display:block;color:#9daabc;font-size:9px;letter-spacing:1.2px;margin:2px 0 6px}.difficulty-select{width:100%;max-width:260px;background:#0a111d;color:#eafcff;border:1px solid #5ce1e655;border-radius:3px;padding:10px;font:600 10px "DM Sans";margin-bottom:15px;outline:none}.bot-start-btn{display:block;color:var(--cyan)}
+@media(max-width:900px){.mode-grid{grid-template-columns:1fr 1fr}}@media(max-width:760px){.mode-grid{grid-template-columns:1fr}}
