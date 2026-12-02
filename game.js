@@ -21,7 +21,7 @@ const rand = (a,b) => a + Math.random() * (b-a);
 const angleDiff = (a,b) => Math.atan2(Math.sin(b-a),Math.cos(b-a));
 
 function makeGun(x, dir, color, accent) {
-  return {x,y:560,vx:0,vy:0,angle:dir===1?-.08:Math.PI+.08,av:0,dir,color,accent,hp:100,flash:0,cooldown:0,hit:0,trail:[],id:dir===1?0:1,grounded:false};
+  return {x,y:560,vx:0,vy:0,angle:dir===1?-.08:Math.PI+.08,av:0,dir,color,accent,hp:1,flash:0,cooldown:0,hit:0,trail:[],id:dir===1?0:1,grounded:false};
 }
 function resetRound() {
   $("roundNumber").textContent = String(round).padStart(2,"0");
@@ -62,7 +62,7 @@ function fire(i,remote=false){
   const g=guns[i];if(!g||g.hp<=0||g.cooldown>0)return;
   const m=muzzle(g),dir={x:Math.cos(g.angle),y:Math.sin(g.angle)};
   const speed=12.8;
-  bullets.push({x:m.x,y:m.y,vx:dir.x*speed+g.vx*.12,vy:dir.y*speed+g.vy*.12,owner:i,life:105,bounces:1,r:4});
+  bullets.push({x:m.x,y:m.y,vx:dir.x*speed+g.vx*.12,vy:dir.y*speed+g.vy*.12,owner:i,life:105,bounces:1,r:5});
   // Recoil is applied at the muzzle, so an off-centre force also spins the gun.
   const impulse=8.4;
   g.vx-=dir.x*impulse;g.vy-=dir.y*impulse;
@@ -134,17 +134,13 @@ function draw(){
   ctx.fillStyle="#1c293a";ctx.fillRect(0,FLOOR,W,H-FLOOR);
   ctx.fillStyle="#ff8755";ctx.fillRect(0,FLOOR,W,3);
   ctx.fillStyle="#ffffff12";for(let x=10;x<W;x+=54)ctx.fillRect(x,FLOOR+16,28,2);
-  // Health bars
-  ctx.fillStyle="#070d18";roundedRect(24,20,260,12,6);roundedRect(W-284,20,260,12,6);
-  ctx.fillStyle="#ff713d";roundedRect(24,20,260*guns[0].hp/100,12,6);
-  ctx.fillStyle="#53dce5";roundedRect(W-24-260*guns[1].hp/100,20,260*guns[1].hp/100,12,6);
   ctx.font="700 10px DM Sans";ctx.fillStyle="#ffad83";ctx.fillText("PLAYER 01",24,48);
   ctx.fillStyle="#a9f8fb";ctx.textAlign="right";ctx.fillText("PLAYER 02",W-24,48);ctx.textAlign="left";
   // subtle movement trails
   guns.forEach(g=>{g.trail.forEach((p,i)=>{ctx.globalAlpha=(i/g.trail.length)*.18;ctx.fillStyle=g.color;ctx.beginPath();ctx.arc(p.x,p.y,3+i*.3,0,TAU);ctx.fill();});ctx.globalAlpha=1;});
   bullets.forEach(b=>{
     ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));
-    ctx.shadowColor=b.owner?"#7cf5ff":"#ffd166";ctx.shadowBlur=16;ctx.fillStyle="#fff8d8";roundedRect(-8,-2,16,4,2);ctx.restore();
+    ctx.shadowColor=b.owner?"#7cf5ff":"#ffd166";ctx.shadowBlur=16;ctx.fillStyle="#fff8d8";roundedRect(-10,-3,20,6,3);ctx.restore();
   });
   particles.forEach(p=>{ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,TAU);ctx.fill();});
   ctx.globalAlpha=1;ctx.shadowBlur=0;
@@ -158,7 +154,7 @@ function draw(){
   ctx.restore();
 }
 function damage(target,amount,bullet){
-  target.hp=clamp(target.hp-amount,0,100);
+  target.hp=0; // One clean bullet hit eliminates the gun.
   target.vx+=bullet.vx*.32;target.vy+=bullet.vy*.25-1.4;
   target.av+=rand(-.2,.2);target.hit=8;shake=8;
   burst(bullet.x,bullet.y,"#ffe08a",20,6);
@@ -192,7 +188,7 @@ function update(dt){
     if(b.y<60||b.y>FLOOR-4){b.vy*=-.86;b.bounces--;burst(b.x,b.y,"#b6c5d8",4,2);if(b.bounces<0)b.life=0;}
     if(b.x<8||b.x>W-8){b.vx*=-.9;b.bounces--;if(b.bounces<0)b.life=0;}
     const target=guns[1-b.owner];
-    if(!roundOver&&target.hp>0&&Math.hypot(b.x-target.x,b.y-target.y)<26){damage(target,22,b);b.life=0;}
+    if(!roundOver&&target.hp>0&&Math.hypot(b.x-target.x,b.y-target.y)<29){damage(target,22,b);b.life=0;}
   });
   bullets=bullets.filter(b=>b.life>0);
   particles.forEach(p=>{p.x+=p.vx*step;p.y+=p.vy*step;p.vx*=.99;p.vy=p.vy*.99+.045*step;p.life-=step;});
