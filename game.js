@@ -15,7 +15,7 @@ let soundOn = true;
 $("soundToggle").onclick = () => { soundOn = !soundOn; $("soundToggle").innerHTML = soundOn ? '♫ <span>SOUND ON</span>' : '♫ <span>SOUND OFF</span>'; };
 const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
 const W = 1800, H = 1000, FLOOR = 900, TAU = Math.PI * 2;
-let guns = [], bullets = [], particles = [], sparks = [], running = false, raf = 0, scores = [0,0], round = 1, last = 0, audio = null, onlineSlot = 0, roundOver = false, shake = 0, arenaTime = 0;
+let guns = [], bullets = [], particles = [], sparks = [], running = false, raf = 0, scores = [0,0], round = 1, last = 0, audio = null, onlineSlot = 0, roundOver = false, shake = 0, arenaTime = 0, roundWinnerSlot = 0;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const rand = (a,b) => a + Math.random() * (b-a);
 const angleDiff = (a,b) => Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -26,7 +26,7 @@ function makeGun(x, dir, color, accent) {
 function resetRound() {
   $("roundNumber").textContent = String(round).padStart(2,"0");
   guns = [makeGun(360,1,"#ff713d","#ffc078"),makeGun(1440,-1,"#53dce5","#b7fbff")];
-  bullets = []; particles = []; sparks = []; shake = 0; roundOver = false;
+  bullets = []; particles = []; sparks = []; shake = 0; roundOver = false; roundWinnerSlot = 0;
   $("canvasHint").textContent = onlineSlot ? "PRESS SPACE TO FIRE • PLAYER " + onlineSlot : "ONE BUTTON DUEL • PRESS SPACE TO FIRE";
 }
 function startGame(slot=0) {
@@ -171,6 +171,7 @@ function finishRound(winnerSlot, broadcast=false){
   const loserSlot=winnerSlot===1?2:1;
   if(guns[loserSlot-1])guns[loserSlot-1].hp=0;
   roundOver=true;
+  roundWinnerSlot=winnerSlot;
   scores[winnerSlot-1]++;
   $("p1Score").textContent=scores[0];
   $("p2Score").textContent=scores[1];
@@ -179,8 +180,26 @@ function finishRound(winnerSlot, broadcast=false){
     window.dispatchEvent(new CustomEvent("beast:win",{detail:{winnerSlot}}));
   }
 }
+// The room broadcast is authoritative because each browser simulates physics separately.
 window.beastRemoteWin = winnerSlot => {
-  if(winnerSlot===1||winnerSlot===2)finishRound(winnerSlot,false);
+  if (winnerSlot !== 1 && winnerSlot !== 2) return;
+  if (!roundOver) {
+    finishRound(winnerSlot, false);
+    return;
+  }
+  if (roundWinnerSlot === winnerSlot) return;
+  if (roundWinnerSlot === 1 || roundWinnerSlot === 2) {
+    scores[roundWinnerSlot - 1] = Math.max(0, scores[roundWinnerSlot - 1] - 1);
+  }
+  scores[winnerSlot - 1]++;
+  roundWinnerSlot = winnerSlot;
+  roundOver = true;
+  guns[0].hp = winnerSlot === 2 ? 0 : 1;
+  guns[1].hp = winnerSlot === 1 ? 0 : 1;
+  $("p1Score").textContent = scores[0];
+  $("p2Score").textContent = scores[1];
+  $("canvasHint").textContent = "PLAYER " + winnerSlot + " WINS";
+  draw();
 };
 function damage(target,amount,bullet){
   target.hp=0; // One clean bullet hit eliminates the gun.
