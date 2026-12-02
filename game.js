@@ -13,6 +13,32 @@ $("backBtn").onclick = () => { stopGame(); window.beastRoomLeave?.(); gameSectio
 
 let soundOn = true;
 $("soundToggle").onclick = () => { soundOn = !soundOn; $("soundToggle").innerHTML = soundOn ? '♫ <span>SOUND ON</span>' : '♫ <span>SOUND OFF</span>'; };
+const fullscreenBtn = $("fullscreenBtn");
+if(fullscreenBtn){
+  const syncFullscreenButton = () => {
+    const active = document.fullscreenElement === gameSection;
+    fullscreenBtn.textContent = active ? "⛶ EXIT FULLSCREEN" : "⛶ ENTER FULLSCREEN";
+    fullscreenBtn.setAttribute("aria-pressed", String(active));
+  };
+  fullscreenBtn.addEventListener("click", async () => {
+    try {
+      if(document.fullscreenElement){
+        await document.exitFullscreen();
+      } else if(gameSection.requestFullscreen){
+        await gameSection.requestFullscreen();
+      } else {
+        $("canvasHint").textContent = "FULLSCREEN IS NOT SUPPORTED BY THIS BROWSER";
+      }
+    } catch(error) {
+      console.error("BEAST ARENA fullscreen error:", error);
+      $("canvasHint").textContent = "FULLSCREEN BLOCKED — TRY YOUR BROWSER MENU";
+    }
+    syncFullscreenButton();
+  });
+  document.addEventListener("fullscreenchange", syncFullscreenButton);
+  syncFullscreenButton();
+}
+
 const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
 const W = 1800, H = 1000, FLOOR = 900, TAU = Math.PI * 2;
 let guns = [], bullets = [], particles = [], sparks = [], running = false, raf = 0, scores = [0,0], round = 1, last = 0, audio = null, onlineSlot = 0, roundOver = false, shake = 0, arenaTime = 0, roundWinnerSlot = 0;
