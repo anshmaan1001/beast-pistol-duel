@@ -57,6 +57,39 @@ let guns = [], bullets = [], particles = [], sparks = [], running = false, raf =
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const rand = (a,b) => a + Math.random() * (b-a);
 const angleDiff = (a,b) => Math.atan2(Math.sin(b-a),Math.cos(b-a));
+const GUN_SKINS = {
+  classic:{name:"CLASSIC FLAME",body:"#ff713d",accent:"#ffc078",metal:"#d9e3ed"},
+  ice:{name:"ARCTIC ICE",body:"#49c8ee",accent:"#c6f7ff",metal:"#e4fbff"},
+  toxic:{name:"TOXIC GREEN",body:"#65d64b",accent:"#d6ff72",metal:"#c5f5b8"},
+  royal:{name:"ROYAL PURPLE",body:"#9b72f2",accent:"#e0c5ff",metal:"#ded2ff"},
+  gold:{name:"24K GOLD",body:"#d69b22",accent:"#fff0a6",metal:"#fff0c2"},
+  stealth:{name:"STEALTH BLACK",body:"#414b5d",accent:"#aeb9c9",metal:"#c5d0dc"}
+};
+let selectedSkin = "classic";
+try { selectedSkin = localStorage.getItem("beast-gun-skin") || "classic"; } catch {}
+if (!GUN_SKINS[selectedSkin]) selectedSkin = "classic";
+function applySkinToGun(playerSlot, skinId) {
+  const skin = GUN_SKINS[skinId]; const gun = guns[playerSlot-1];
+  if (!skin || !gun) return;
+  gun.color = skin.body; gun.accent = skin.accent; gun.metal = skin.metal; gun.skinId = skinId;
+}
+window.beastApplySkin = applySkinToGun;
+function setupSkinPicker() {
+  const select = $("skinSelect"), preview = $("skinPreview"), equip = $("equipSkinBtn");
+  if (!select || !preview || !equip) return;
+  select.value = selectedSkin;
+  const paintPreview = () => { const skin=GUN_SKINS[select.value]||GUN_SKINS.classic; preview.style.background="linear-gradient(135deg,"+skin.accent+","+skin.body+")"; preview.style.boxShadow="0 0 15px "+skin.body+"88"; };
+  select.addEventListener("change",paintPreview); paintPreview();
+  equip.addEventListener("click",()=>{
+    selectedSkin=select.value;
+    try { localStorage.setItem("beast-gun-skin",selectedSkin); } catch {}
+    if (guns.length) applySkinToGun(onlineSlot || 1,selectedSkin);
+    if (botMode && guns.length) applySkinToGun(1,selectedSkin);
+    window.dispatchEvent(new CustomEvent("beast:skin",{detail:{skinId:selectedSkin,playerSlot:onlineSlot || 1}}));
+    equip.textContent="EQUIPPED ✓"; setTimeout(()=>equip.textContent="EQUIP SKIN",1100);
+  });
+}
+setupSkinPicker();
 
 function makeGun(x, dir, color, accent) {
   return {x,y:560,vx:0,vy:0,slide:0,angle:dir===1?-.08:Math.PI+.08,av:0,dir,color,accent,hp:1,flash:0,cooldown:0,hit:0,trail:[],id:dir===1?0:1,grounded:false};
@@ -64,6 +97,7 @@ function makeGun(x, dir, color, accent) {
 function resetRound() {
   $("roundNumber").textContent = String(round).padStart(2,"0");
   guns = [makeGun(360,1,"#ff713d","#ffc078"),makeGun(1440,-1,"#53dce5","#b7fbff")];
+  applySkinToGun(1,selectedSkin);
   bullets = []; particles = []; sparks = []; shake = 0; roundOver = false; roundWinnerSlot = 0;
   $("canvasHint").textContent = onlineSlot ? "PRESS SPACE TO FIRE • PLAYER " + onlineSlot : "ONE BUTTON DUEL • PRESS SPACE TO FIRE";
 }
@@ -172,7 +206,7 @@ function drawGun(g){
   ctx.fillStyle="#111827";roundedRect(-38,-15,88,30,6);
   const grad=ctx.createLinearGradient(0,-16,0,14);grad.addColorStop(0,g.accent);grad.addColorStop(.48,g.color);grad.addColorStop(1,"#263347");
   ctx.fillStyle=grad;roundedRect(-34-g.slide*1.15,-13,66,25,5);
-  ctx.fillStyle="#d9e3ed";roundedRect(25-g.slide*1.15,-9,42,18,3);
+  ctx.fillStyle=g.metal||"#d9e3ed";roundedRect(25-g.slide*1.15,-9,42,18,3);
   ctx.fillStyle="#64748b";roundedRect(31-g.slide*1.15,-6,33,12,2);
   ctx.fillStyle="#0b1220";roundedRect(42-g.slide*1.15,-4,23,8,2);
   // Ejection port, slide grooves and sight
