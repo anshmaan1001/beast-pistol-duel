@@ -110,17 +110,19 @@ $("startOnlineBtn").addEventListener("click", async () => {
 });
 window.addEventListener("beast:win", async (event) => {
   if (!isOnline || !roomChannel) return;
-  // Player 1 (room host) is the single authority for the final result.
-  // This prevents two independently simulated browsers from broadcasting
-  // conflicting winners when their physics frames differ.
-  if (slot !== 1) return;
+  // Either player may detect the final hit. Both clients simulate locally,
+  // so restricting this event to the host drops wins detected by Player 2.
   const winnerSlot = event.detail?.winnerSlot;
   if (winnerSlot !== 1 && winnerSlot !== 2) return;
-  await roomChannel.send({
+  const result = await roomChannel.send({
     type: "broadcast",
     event: "game_event",
-    payload: { type: "win", winner_slot: winnerSlot }
+    payload: { type: "win", winner_slot: winnerSlot, reported_by: slot }
   });
+  if (result !== "ok") {
+    console.error("BEAST ARENA winner broadcast failed:", result);
+    status("Winner detected, but sync failed. Check Realtime connection.", "error");
+  }
 });
 window.addEventListener("beast:fire", async (event) => {
   if (!isOnline || !roomChannel) return;
