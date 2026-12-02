@@ -41,7 +41,7 @@ if(fullscreenBtn){
 
 const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
 const W = 1800, H = 1000, FLOOR = 900, TAU = Math.PI * 2;
-let guns = [], bullets = [], particles = [], sparks = [], running = false, raf = 0, scores = [0,0], round = 1, last = 0, audio = null, onlineSlot = 0, roundOver = false, shake = 0, arenaTime = 0, roundWinnerSlot = 0;
+let guns = [], bullets = [], particles = [], sparks = [], running = false, raf = 0, scores = [0,0], round = 1, last = 0, audio = null, onlineSlot = 0, roundOver = false, shake = 0, arenaTime = 0, roundWinnerSlot = 0, botMode = false, botDifficulty = "medium", botShotTimer = 0;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const rand = (a,b) => a + Math.random() * (b-a);
 const angleDiff = (a,b) => Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -56,12 +56,24 @@ function resetRound() {
   $("canvasHint").textContent = onlineSlot ? "PRESS SPACE TO FIRE • PLAYER " + onlineSlot : "ONE BUTTON DUEL • PRESS SPACE TO FIRE";
 }
 function startGame(slot=0) {
+  botMode = false; botShotTimer = 0;
+  const p2Label=document.querySelector(".game-hud .right small"); if(p2Label)p2Label.textContent="PLAYER 02";
   onlineSlot = slot; scores = [0,0]; round = 1;
   $("p1Score").textContent = "0"; $("p2Score").textContent = "0";
   resetRound(); running = true; last = performance.now();
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 window.startBeastGame = startGame;
+const botConfig={easy:{interval:118,spread:.32,tracking:.025},medium:{interval:78,spread:.16,tracking:.05},hard:{interval:48,spread:.055,tracking:.085}};
+function startBotGame(difficulty="medium") {
+  botMode=true;botDifficulty=difficulty;botShotTimer=55;onlineSlot=0;
+  const p2Label=document.querySelector(".game-hud .right small");if(p2Label)p2Label.textContent="AI BOT";
+  scores=[0,0];round=1;$("p1Score").textContent="0";$("p2Score").textContent="0";
+  resetRound();$("canvasHint").textContent="YOU: SPACE / FIRE BUTTON • BOT IS THINKING";
+  running=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+window.startBotGame=startBotGame;
+
 function stopGame(){running=false;cancelAnimationFrame(raf);}
 function beep(freq=180,duration=.07,type="square",volume=.04){
   if(!soundOn)return;
@@ -104,8 +116,9 @@ window.beastRemoteFire = slot => fire(slot-1,true);
 let practiceNextGun = 0;
 function performFire(){
   if(!running)return;
-  if(roundOver){if(!onlineSlot){round++;resetRound();}return;}
+  if(roundOver){if(!onlineSlot){round++;resetRound();if(botMode)botShotTimer=botConfig[botDifficulty].interval;}return;}
   if(onlineSlot){fire(onlineSlot-1);return;}
+  if(botMode){fire(0);return;}
   // One-button local duel: each press fires the next pistol.
   fire(practiceNextGun);
   practiceNextGun=1-practiceNextGun;
@@ -187,7 +200,7 @@ function draw(){
   if(roundOver){
     ctx.fillStyle="#07101dcc";ctx.fillRect(0,0,W,H);
     ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 48px Barlow Condensed";
-    ctx.fillText(guns[0].hp<=0?"PLAYER 02 WINS":"PLAYER 01 WINS",W/2,H/2-8);
+    ctx.fillText(botMode?(guns[0].hp<=0?"BOT WINS":"YOU WIN"):(guns[0].hp<=0?"PLAYER 02 WINS":"PLAYER 01 WINS"),W/2,H/2-8);
     ctx.fillStyle="#aebbd0";ctx.font="600 13px DM Sans";ctx.fillText("PRESS SPACE FOR NEXT ROUND",W/2,H/2+28);ctx.textAlign="left";
   }
   ctx.restore();
@@ -201,7 +214,7 @@ function finishRound(winnerSlot, broadcast=false){
   scores[winnerSlot-1]++;
   $("p1Score").textContent=scores[0];
   $("p2Score").textContent=scores[1];
-  $("canvasHint").textContent="PLAYER "+winnerSlot+" WINS — PRESS SPACE";
+  $("canvasHint").textContent=(botMode?(winnerSlot===1?"YOU WIN":"BOT WINS"):"PLAYER "+winnerSlot+" WINS")+" — PRESS SPACE";
   if(broadcast && onlineSlot){
     window.dispatchEvent(new CustomEvent("beast:win",{detail:{winnerSlot}}));
   }
@@ -245,7 +258,7 @@ function update(dt){
     if(g.hp<=0)return;
     // Both pistols automatically track one another: Space is the only gameplay key.
     const rival=guns[1-i];
-    if(rival&&rival.hp>0){const desired=Math.atan2(rival.y-g.y,rival.x-g.x);g.angle+=angleDiff(g.angle,desired)*Math.min(.10,.045*step);}
+    if(rival&&rival.hp>0){const desired=Math.atan2(rival.y-g.y,rival.x-g.x);const tracking=botMode&&i===1?botConfig[botDifficulty].tracking:.045;g.angle+=angleDiff(g.angle,desired)*Math.min(.12,tracking*step);}
     // Air drag, gravity and angular damping
     g.vy+=.19*step;g.vx*=Math.pow(.997,step);g.vy*=Math.pow(.999,step);
     g.x+=g.vx*step;g.y+=g.vy*step;g.angle+=g.av*step;g.av*=Math.pow(.992,step);
@@ -256,6 +269,18 @@ function update(dt){
     if(g.x>W-100){g.x=W-100;g.vx=-Math.abs(g.vx)*.72;g.av-=.035;}
     if(g.y<100){g.y=100;g.vy=Math.abs(g.vy)*.65;}
   });
+  if(botMode&&!roundOver&&guns[1]?.hp>0){
+    botShotTimer-=step;
+    if(botShotTimer<=0){
+      const cfg=botConfig[botDifficulty],bot=guns[1],target=guns[0];
+      if(bot&&target&&bot.hp>0){
+        const aim=Math.atan2(target.y-bot.y,target.x-bot.x);
+        bot.angle=aim+rand(-cfg.spread,cfg.spread);
+        fire(1,true);
+      }
+      botShotTimer=cfg.interval+rand(-cfg.interval*.12,cfg.interval*.12);
+    }
+  }
   bullets.forEach(b=>{
     b.x+=b.vx*step;b.y+=b.vy*step;b.vy+=.018*step;b.life-=step;
     if(b.y<60||b.y>FLOOR-4){b.vy*=-.86;b.bounces--;burst(b.x,b.y,"#b6c5d8",4,2);if(b.bounces<0)b.life=0;}
