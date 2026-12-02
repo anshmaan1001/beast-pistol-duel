@@ -76,14 +76,27 @@ function fire(i,remote=false){
 window.beastRemoteFire = slot => fire(slot-1,true);
 
 let practiceNextGun = 0;
-function key(e){
-  if(e.code!=="Space"||!running||e.repeat)return;
-  e.preventDefault();
+function performFire(){
+  if(!running)return;
   if(roundOver){if(!onlineSlot){round++;resetRound();}return;}
   if(onlineSlot){fire(onlineSlot-1);return;}
   // One-button local duel: each press fires the next pistol.
   fire(practiceNextGun);
   practiceNextGun=1-practiceNextGun;
+}
+function key(e){
+  if(e.code!=="Space"||!running||e.repeat)return;
+  e.preventDefault();
+  performFire();
+}
+const mobileFireButton=$("mobileFireBtn");
+if(mobileFireButton){
+  mobileFireButton.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    if(mobileFireButton.setPointerCapture) mobileFireButton.setPointerCapture(e.pointerId);
+    performFire();
+  });
+  mobileFireButton.addEventListener("contextmenu",e=>e.preventDefault());
 }
 window.addEventListener("keydown",key);
 function line(x1,y1,x2,y2,color,width=1){
