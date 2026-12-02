@@ -25,3 +25,13 @@
 /* Solo AI bot mode */
 .mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.bot-card{border-color:#5ce1e655;background:linear-gradient(135deg,#12252b,#111827 72%)}.bot-card .mode-icon{background:#5ce1e61b;color:var(--cyan);border-color:#5ce1e655}.difficulty-label{display:block;color:#9daabc;font-size:9px;letter-spacing:1.2px;margin:2px 0 6px}.difficulty-select{width:100%;max-width:260px;background:#0a111d;color:#eafcff;border:1px solid #5ce1e655;border-radius:3px;padding:10px;font:600 10px "DM Sans";margin-bottom:15px;outline:none}.bot-start-btn{display:block;color:var(--cyan)}
 @media(max-width:900px){.mode-grid{grid-template-columns:1fr 1fr}}@media(max-width:760px){.mode-grid{grid-template-columns:1fr}}
+
+
+/* Cosmetic gun skin selector */
+.skin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:15px 18px;margin-top:10px;background:linear-gradient(110deg,#151d2c,#101522);border:1px solid #ffffff1c}
+.skin-heading{display:grid;gap:3px}.skin-heading strong{font:800 22px "Barlow Condensed";letter-spacing:.8px}.skin-heading small{font-size:10px;color:#8e9aad}
+.skin-picker-wrap{display:flex;align-items:center;gap:9px}.skin-preview{width:27px;height:27px;border-radius:7px;background:linear-gradient(135deg,#ffc078,#ff713d);border:2px solid #ffffff99;box-shadow:0 0 15px #ff713d66}
+.skin-select{min-width:160px;background:#0a111d;color:#f3f6fb;border:1px solid #ffffff30;padding:11px 12px;font:700 10px "DM Sans";letter-spacing:.6px}
+.skin-equip{background:#5ce1e6;color:#071218;border:0;padding:12px 15px;font:900 10px "DM Sans";letter-spacing:1px;cursor:pointer}
+.skin-equip:hover{filter:brightness(1.12)}
+@media(max-width:650px){.skin-toolbar{align-items:flex-start;flex-direction:column}.skin-picker-wrap{width:100%;flex-wrap:wrap}.skin-select{flex:1;min-width:130px}.skin-equip{flex:1}}
