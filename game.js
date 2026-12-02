@@ -10,8 +10,11 @@ if (botButton) {
     playPanel.classList.add("hidden");
     gameSection.classList.remove("hidden");
     $("gameModeLabel").textContent = "SOLO AI CHALLENGE — " + difficulty.toUpperCase();
-    $("gameNote").textContent = "You are fighting an AI pistol. Difficulty changes its reaction speed and aiming accuracy.";
-    startBotGame(difficulty);
+    $("gameNote").textContent = "Difficulty: " + difficulty.toUpperCase() + ". Press START FIGHT when you are ready.";
+    $("preFight").classList.remove("hidden");
+    $("botReadyText").textContent = "Difficulty set to " + difficulty.toUpperCase() + ". Your match has not started yet.";
+    $("restartMatchBtn").classList.add("hidden");
+    startBotGame(difficulty, true);
     gameSection.scrollIntoView({behavior:"smooth", block:"start"});
   });
 }
@@ -19,9 +22,9 @@ $("quickBtn").onclick = () => {
   playPanel.classList.add("hidden"); gameSection.classList.remove("hidden");
   $("gameModeLabel").textContent = "RECOIL PHYSICS PRACTICE";
   $("gameNote").textContent = "One-button duel: press SPACE to fire. Guns automatically aim at each other; recoil launches them through a much larger arena.";
-  startGame(0); gameSection.scrollIntoView({behavior:"smooth"});
+  $("preFight").classList.add("hidden"); $("restartMatchBtn").classList.add("hidden"); startGame(0); gameSection.scrollIntoView({behavior:"smooth"});
 };
-$("backBtn").onclick = () => { stopGame(); window.beastRoomLeave?.(); gameSection.classList.add("hidden"); playPanel.classList.remove("hidden"); playPanel.scrollIntoView({behavior:"smooth"}); };
+$("backBtn").onclick = () => { stopGame(); $("preFight").classList.add("hidden"); $("restartMatchBtn").classList.add("hidden"); window.beastRoomLeave?.(); gameSection.classList.add("hidden"); playPanel.classList.remove("hidden"); playPanel.scrollIntoView({behavior:"smooth"}); };
 
 let soundOn = true;
 $("soundToggle").onclick = () => { soundOn = !soundOn; $("soundToggle").innerHTML = soundOn ? '♫ <span>SOUND ON</span>' : '♫ <span>SOUND OFF</span>'; };
@@ -111,16 +114,29 @@ function startGame(slot=0) {
 }
 window.startBeastGame = startGame;
 const botConfig={easy:{interval:118,spread:.32,tracking:.025},medium:{interval:78,spread:.16,tracking:.05},hard:{interval:27,spread:.012,tracking:.12}};
-function startBotGame(difficulty="medium") {
+function startBotGame(difficulty="medium", waitingForStart=false) {
   botMode=true;botDifficulty=difficulty;botShotTimer=55;onlineSlot=0;
   const p2Label=document.querySelector(".game-hud .right small");if(p2Label)p2Label.textContent="AI BOT";
   scores=[0,0];round=1;$("p1Score").textContent="0";$("p2Score").textContent="0";
-  resetRound();$("canvasHint").textContent="YOU: SPACE / FIRE BUTTON • BOT IS THINKING";
-  running=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+  resetRound();$("canvasHint").textContent=waitingForStart?"READY WHEN YOU ARE":"YOU: SPACE / FIRE BUTTON • BOT IS THINKING";
+  running=!waitingForStart;last=performance.now();cancelAnimationFrame(raf);if(running)raf=requestAnimationFrame(loop);
 }
 window.startBotGame=startBotGame;
 
 function stopGame(){running=false;cancelAnimationFrame(raf);}
+function restartMatch(){
+  if(botMode){startBotGame(botDifficulty,false);return;}
+  if(onlineSlot){window.dispatchEvent(new CustomEvent("beast:restart"));return;}
+  startGame(0);
+}
+window.beastRemoteRestart=()=>{if(onlineSlot)startGame(onlineSlot);};
+const beginFightBtn=$("beginFightBtn");
+if(beginFightBtn)beginFightBtn.addEventListener("click",()=>{
+  $("preFight").classList.add("hidden");
+  startBotGame(botDifficulty,false);
+});
+const restartMatchBtn=$("restartMatchBtn");
+if(restartMatchBtn)restartMatchBtn.addEventListener("click",restartMatch);
 function beep(freq=180,duration=.07,type="square",volume=.04){
   if(!soundOn)return;
   try{
@@ -171,7 +187,7 @@ window.beastRemoteFire = slot => fire(slot-1,true);
 let practiceNextGun = 0;
 function performFire(){
   if(!running)return;
-  if(roundOver){if(!onlineSlot){round++;resetRound();if(botMode)botShotTimer=botConfig[botDifficulty].interval;}return;}
+  if(roundOver)return;
   if(onlineSlot){fire(onlineSlot-1);return;}
   if(botMode){fire(0);return;}
   // One-button local duel: each press fires the next pistol.
@@ -266,6 +282,7 @@ function finishRound(winnerSlot, broadcast=false){
   if(guns[loserSlot-1])guns[loserSlot-1].hp=0;
   roundOver=true;
   roundWinnerSlot=winnerSlot;
+  $("restartMatchBtn").classList.remove("hidden");
   scores[winnerSlot-1]++;
   $("p1Score").textContent=scores[0];
   $("p2Score").textContent=scores[1];
@@ -288,6 +305,7 @@ window.beastRemoteWin = winnerSlot => {
   scores[winnerSlot - 1]++;
   roundWinnerSlot = winnerSlot;
   roundOver = true;
+  $("restartMatchBtn").classList.remove("hidden");
   guns[0].hp = winnerSlot === 2 ? 0 : 1;
   guns[1].hp = winnerSlot === 1 ? 0 : 1;
   $("p1Score").textContent = scores[0];
