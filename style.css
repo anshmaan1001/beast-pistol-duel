@@ -2,3 +2,11 @@
 /* Online private-room UI */
 .room-box{display:block;padding:22px}.room-actions{display:grid;grid-template-columns:1fr 1fr;gap:25px}.room-actions h3{font:800 22px "Barlow Condensed";margin:5px 0 7px}.room-actions p{font-size:11px;color:var(--muted);margin:0 0 12px}.join-room{border-left:1px solid #ffffff18;padding-left:25px}.join-room input{display:block;width:min(100%,230px);background:#0b101b;border:1px solid #ffffff2b;color:#fff;padding:11px 12px;margin:10px 0;font:700 15px "DM Sans";letter-spacing:3px;text-transform:uppercase;outline:none}.join-room input:focus{border-color:var(--cyan)}.room-status{font-size:11px;color:#aab4c5;margin-top:18px;min-height:16px}.room-status.error{color:#ff8a72}.room-status.success{color:#6ce5a0}.room-invite{margin-top:18px;padding:18px;background:#0c1421;border:1px solid #5ce1e655;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.room-invite strong{font:900 30px "Barlow Condensed";letter-spacing:5px;color:var(--yellow)}.room-invite>span:last-of-type{font-size:11px;color:#aab4c5}.room-invite .primary-btn{margin-left:auto}.copy-code{padding:10px 14px;background:#252b3b;border:1px solid #ffffff33;color:#fff;font-size:10px;cursor:pointer}.room-invite .hidden{display:none!important}
 @media(max-width:650px){.room-actions{grid-template-columns:1fr}.join-room{border-left:0;border-top:1px solid #ffffff18;padding:18px 0 0}.room-invite{align-items:flex-start}.room-invite .primary-btn{margin-left:0}.top-meta{display:none}}
+
+/* Mobile touch shooting control */
+.mobile-fire-btn{display:none}
+@media(max-width:760px){
+  .mobile-fire-btn{display:block;width:100%;min-height:76px;margin:12px 0 8px;border:2px solid #ffb078;border-radius:10px;background:linear-gradient(135deg,#ff8248,#e84b2d);color:#111;font:900 24px "Barlow Condensed";letter-spacing:3px;box-shadow:0 6px 0 #8d2d20,0 0 24px #ff6b3555;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .mobile-fire-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8d2d20,0 0 18px #ff6b3577}
+  .canvas-wrap canvas{touch-action:pan-y}
+}
