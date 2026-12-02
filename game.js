@@ -76,7 +76,7 @@ function startGame(slot=0) {
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 window.startBeastGame = startGame;
-const botConfig={easy:{interval:118,spread:.32,tracking:.025},medium:{interval:78,spread:.16,tracking:.05},hard:{interval:48,spread:.055,tracking:.085}};
+const botConfig={easy:{interval:118,spread:.32,tracking:.025},medium:{interval:78,spread:.16,tracking:.05},hard:{interval:27,spread:.012,tracking:.12}};
 function startBotGame(difficulty="medium") {
   botMode=true;botDifficulty=difficulty;botShotTimer=55;onlineSlot=0;
   const p2Label=document.querySelector(".game-hud .right small");if(p2Label)p2Label.textContent="AI BOT";
