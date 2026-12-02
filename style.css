@@ -35,3 +35,10 @@
 .skin-equip{background:#5ce1e6;color:#071218;border:0;padding:12px 15px;font:900 10px "DM Sans";letter-spacing:1px;cursor:pointer}
 .skin-equip:hover{filter:brightness(1.12)}
 @media(max-width:650px){.skin-toolbar{align-items:flex-start;flex-direction:column}.skin-picker-wrap{width:100%;flex-wrap:wrap}.skin-select{flex:1;min-width:130px}.skin-equip{flex:1}}
+
+/* Match start and restart controls */
+.pre-fight{margin:10px 0;padding:24px;text-align:center;border:1px solid #5ce1e655;background:linear-gradient(120deg,#12252b,#111827)}
+.pre-fight strong{display:block;margin:7px 0;font:900 30px "Barlow Condensed";letter-spacing:1px}
+.pre-fight p{color:#aab4c5;font-size:11px;margin:0 0 16px}
+.restart-match{display:block;margin:12px auto;padding:14px 25px;background:#5ce1e6;color:#071218;border:0;font:900 12px "DM Sans";letter-spacing:1px;cursor:pointer}
+.restart-match:hover{filter:brightness(1.12)}
