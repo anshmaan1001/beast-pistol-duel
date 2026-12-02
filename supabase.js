@@ -39,6 +39,9 @@ async function connectRoom(roomId, roomCode, playerSlot, hostId) {
       if (payload?.type === "fire" && payload.player_slot !== slot) {
         window.beastRemoteFire?.(payload.player_slot);
       }
+      if (payload?.type === "restart" && payload.player_slot !== slot) {
+        window.beastRemoteRestart?.();
+      }
       if (payload?.type === "start") {
         launchOnlineGame();
       }
@@ -112,6 +115,11 @@ $("startOnlineBtn").addEventListener("click", async () => {
   if (updateError) return status(updateError.message, "error");
   await roomChannel.send({ type: "broadcast", event: "game_event", payload: { type: "start" } });
   launchOnlineGame();
+});
+window.addEventListener("beast:restart", async () => {
+  if (!isOnline || !roomChannel) return;
+  await roomChannel.send({type:"broadcast",event:"game_event",payload:{type:"restart",player_slot:slot}});
+  window.beastRemoteRestart?.();
 });
 window.addEventListener("beast:skin", async (event) => {
   if (!isOnline || !roomChannel) return;
