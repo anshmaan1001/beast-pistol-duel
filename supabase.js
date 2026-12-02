@@ -92,6 +92,8 @@ function launchOnlineGame() {
   $("gameModeLabel").textContent = "ONLINE PRIVATE DUEL — PLAYER " + slot;
   $("gameNote").textContent = "Online room " + activeRoom.code + " • You are Player " + slot + ". Gun skins are cosmetic only.";
   window.startBeastGame?.(slot);
+  const equippedSkin = (() => { try { return localStorage.getItem("beast-gun-skin") || "classic"; } catch { return "classic"; } })();
+  roomChannel?.send({type:"broadcast",event:"game_event",payload:{type:"skin",player_slot:slot,skin_id:equippedSkin}});
   $("gameSection").scrollIntoView({ behavior: "smooth" });
 }
 $("createRoomBtn").addEventListener("click", createRoom);
