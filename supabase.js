@@ -42,6 +42,9 @@ async function connectRoom(roomId, roomCode, playerSlot, hostId) {
       if (payload?.type === "start") {
         launchOnlineGame();
       }
+      if (payload?.type === "win" && payload.winner_slot !== slot) {
+        window.beastRemoteWin?.(payload.winner_slot);
+      }
     })
     .on("postgres_changes", { event: "*", schema: "public", table: "room_players", filter: "room_id=eq." + roomId }, async () => {
       const { data, error } = await supabase.from("room_players").select("player_slot,user_id").eq("room_id", roomId);
@@ -104,6 +107,16 @@ $("startOnlineBtn").addEventListener("click", async () => {
   if (updateError) return status(updateError.message, "error");
   await roomChannel.send({ type: "broadcast", event: "game_event", payload: { type: "start" } });
   launchOnlineGame();
+});
+window.addEventListener("beast:win", async (event) => {
+  if (!isOnline || !roomChannel) return;
+  const winnerSlot = event.detail?.winnerSlot;
+  if (winnerSlot !== 1 && winnerSlot !== 2) return;
+  await roomChannel.send({
+    type: "broadcast",
+    event: "game_event",
+    payload: { type: "win", winner_slot: winnerSlot }
+  });
 });
 window.addEventListener("beast:fire", async (event) => {
   if (!isOnline || !roomChannel) return;
