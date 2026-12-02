@@ -6,7 +6,7 @@ $("privateBtn").onclick = () => { roomBox.classList.toggle("hidden"); if (!roomB
 $("quickBtn").onclick = () => {
   playPanel.classList.add("hidden"); gameSection.classList.remove("hidden");
   $("gameModeLabel").textContent = "RECOIL PHYSICS PRACTICE";
-  $("gameNote").textContent = "Two-gun physics practice. Fire to launch, spin and flip your gun. No humans or characters.";
+  $("gameNote").textContent = "One-button duel: press SPACE to fire. Guns automatically aim at each other; recoil launches them through a much larger arena.";
   startGame(0); gameSection.scrollIntoView({behavior:"smooth"});
 };
 $("backBtn").onclick = () => { stopGame(); window.beastRoomLeave?.(); gameSection.classList.add("hidden"); playPanel.classList.remove("hidden"); playPanel.scrollIntoView({behavior:"smooth"}); };
@@ -14,20 +14,20 @@ $("backBtn").onclick = () => { stopGame(); window.beastRoomLeave?.(); gameSectio
 let soundOn = true;
 $("soundToggle").onclick = () => { soundOn = !soundOn; $("soundToggle").innerHTML = soundOn ? '♫ <span>SOUND ON</span>' : '♫ <span>SOUND OFF</span>'; };
 const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
-const W = 1200, H = 650, FLOOR = 585, TAU = Math.PI * 2;
+const W = 1800, H = 1000, FLOOR = 900, TAU = Math.PI * 2;
 let guns = [], bullets = [], particles = [], sparks = [], running = false, raf = 0, scores = [0,0], round = 1, last = 0, audio = null, onlineSlot = 0, roundOver = false, shake = 0, arenaTime = 0;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const rand = (a,b) => a + Math.random() * (b-a);
 const angleDiff = (a,b) => Math.atan2(Math.sin(b-a),Math.cos(b-a));
 
 function makeGun(x, dir, color, accent) {
-  return {x,y:365,vx:0,vy:0,angle:dir===1?-.08:Math.PI+.08,av:0,dir,color,accent,hp:100,flash:0,cooldown:0,hit:0,trail:[],id:dir===1?0:1,grounded:false};
+  return {x,y:560,vx:0,vy:0,angle:dir===1?-.08:Math.PI+.08,av:0,dir,color,accent,hp:100,flash:0,cooldown:0,hit:0,trail:[],id:dir===1?0:1,grounded:false};
 }
 function resetRound() {
   $("roundNumber").textContent = String(round).padStart(2,"0");
-  guns = [makeGun(245,1,"#ff713d","#ffc078"),makeGun(955,-1,"#53dce5","#b7fbff")];
+  guns = [makeGun(360,1,"#ff713d","#ffc078"),makeGun(1440,-1,"#53dce5","#b7fbff")];
   bullets = []; particles = []; sparks = []; shake = 0; roundOver = false;
-  $("canvasHint").textContent = onlineSlot ? "YOUR GUN: AIM + FIRE  •  PLAYER " + onlineSlot : "A / L FIRE  •  Q/E AND J/K AIM";
+  $("canvasHint").textContent = onlineSlot ? "PRESS SPACE TO FIRE • PLAYER " + onlineSlot : "ONE BUTTON DUEL • PRESS SPACE TO FIRE";
 }
 function startGame(slot=0) {
   onlineSlot = slot; scores = [0,0]; round = 1;
@@ -75,46 +75,17 @@ function fire(i,remote=false){
 }
 window.beastRemoteFire = slot => fire(slot-1,true);
 
-function aim(g,delta){g.angle+=delta;g.av+=delta*.012;}
+let practiceNextGun = 0;
 function key(e){
-  const k=e.key.toLowerCase();
-  if(["a","l"," ","q","e","j","k"].includes(k))e.preventDefault();
-  if(!running)return;
-  if(k===" "&&!onlineSlot){if(roundOver)round++;resetRound();return;}
-  if(onlineSlot){
-    const i=onlineSlot-1;
-    if((i===0&&k==="a")||(i===1&&k==="l"))fire(i);
-    if(i===0&&k==="q")aim(guns[i],-.075);
-    if(i===0&&k==="e")aim(guns[i],.075);
-    if(i===1&&k==="j")aim(guns[i],-.075);
-    if(i===1&&k==="k")aim(guns[i],.075);
-  }else{
-    if(k==="a")fire(0);if(k==="l")fire(1);
-    if(k==="q")aim(guns[0],-.075);if(k==="e")aim(guns[0],.075);
-    if(k==="j")aim(guns[1],-.075);if(k==="k")aim(guns[1],.075);
-  }
+  if(e.code!=="Space"||!running||e.repeat)return;
+  e.preventDefault();
+  if(roundOver){if(!onlineSlot){round++;resetRound();}return;}
+  if(onlineSlot){fire(onlineSlot-1);return;}
+  // One-button local duel: each press fires the next pistol.
+  fire(practiceNextGun);
+  practiceNextGun=1-practiceNextGun;
 }
 window.addEventListener("keydown",key);
-$("fireLeft").addEventListener("pointerdown",e=>{e.preventDefault();if(!onlineSlot||onlineSlot===1)fire(0);});
-$("fireRight").addEventListener("pointerdown",e=>{e.preventDefault();if(!onlineSlot||onlineSlot===2)fire(1);});
-
-// Drag/tap in the arena to point the local gun toward the pointer.
-let pointerDown=false;
-function pointerAim(e){
-  if(!running||roundOver)return;
-  const rect=canvas.getBoundingClientRect(),sx=W/rect.width,sy=H/rect.height;
-  const px=(e.clientX-rect.left)*sx,py=(e.clientY-rect.top)*sy;
-  let i=onlineSlot?onlineSlot-1:(px<W/2?0:1),g=guns[i];
-  if(!g)return;
-  const target=Math.atan2(py-g.y,px-g.x);
-  const delta=angleDiff(g.angle,target);
-  g.angle+=clamp(delta,-.16,.16);
-}
-canvas.addEventListener("pointerdown",e=>{pointerDown=true;canvas.setPointerCapture?.(e.pointerId);pointerAim(e);});
-canvas.addEventListener("pointermove",e=>{if(pointerDown)pointerAim(e);});
-canvas.addEventListener("pointerup",()=>pointerDown=false);
-canvas.addEventListener("pointercancel",()=>pointerDown=false);
-
 function line(x1,y1,x2,y2,color,width=1){
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
 }
@@ -195,7 +166,7 @@ function damage(target,amount,bullet){
   if(target.hp<=0&&!roundOver){
     roundOver=true;const winner=target.id===0?1:0;scores[winner]++;
     $("p1Score").textContent=scores[0];$("p2Score").textContent=scores[1];
-    $("canvasHint").textContent=(winner===0?"PLAYER 1":"PLAYER 2")+" WINS — SPACE FOR NEXT ROUND";
+    $("canvasHint").textContent=(winner===0?"PLAYER 1":"PLAYER 2")+" WINS — PRESS SPACE";
   }
 }
 function update(dt){
@@ -203,15 +174,18 @@ function update(dt){
   guns.forEach((g,i)=>{
     g.cooldown=Math.max(0,g.cooldown-step);g.flash=Math.max(0,g.flash-step);g.hit=Math.max(0,g.hit-step);
     if(g.hp<=0)return;
+    // Both pistols automatically track one another: Space is the only gameplay key.
+    const rival=guns[1-i];
+    if(rival&&rival.hp>0){const desired=Math.atan2(rival.y-g.y,rival.x-g.x);g.angle+=angleDiff(g.angle,desired)*Math.min(.10,.045*step);}
     // Air drag, gravity and angular damping
     g.vy+=.19*step;g.vx*=Math.pow(.997,step);g.vy*=Math.pow(.999,step);
     g.x+=g.vx*step;g.y+=g.vy*step;g.angle+=g.av*step;g.av*=Math.pow(.992,step);
     g.trail.push({x:g.x,y:g.y});if(g.trail.length>10)g.trail.shift();
     // Floor bounce gives the gun a lively, physical landing.
     if(g.y>FLOOR-34){g.y=FLOOR-34;if(g.vy>0){g.vy=-g.vy*.43;g.vx*=.91;g.av+=g.vx*.0015;}if(Math.abs(g.vy)<.55)g.vy=0;g.grounded=true;}else g.grounded=false;
-    if(g.x<65){g.x=65;g.vx=Math.abs(g.vx)*.72;g.av+=.035;}
-    if(g.x>W-65){g.x=W-65;g.vx=-Math.abs(g.vx)*.72;g.av-=.035;}
-    if(g.y<72){g.y=72;g.vy=Math.abs(g.vy)*.65;}
+    if(g.x<100){g.x=100;g.vx=Math.abs(g.vx)*.72;g.av+=.035;}
+    if(g.x>W-100){g.x=W-100;g.vx=-Math.abs(g.vx)*.72;g.av-=.035;}
+    if(g.y<100){g.y=100;g.vy=Math.abs(g.vy)*.65;}
   });
   bullets.forEach(b=>{
     b.x+=b.vx*step;b.y+=b.vy*step;b.vy+=.018*step;b.life-=step;
