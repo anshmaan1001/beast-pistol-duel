@@ -54,6 +54,12 @@
     <section class="game-section hidden" id="gameSection">
       <div class="game-top"><div><p class="eyebrow" id="gameModeLabel">PRACTICE SIMULATION</p><h2>THE DUEL PIT</h2></div><div class="game-top-actions"><button class="fullscreen-btn" id="fullscreenBtn" type="button" aria-pressed="false">⛶ ENTER FULLSCREEN</button><button class="back-btn" id="backBtn">← BACK TO MENU</button></div></div>
       <div class="game-hud"><div><small>PLAYER 01</small><strong id="p1Score">0</strong></div><span>ROUND <b id="roundNumber">01</b></span><div class="right"><small>PLAYER 02</small><strong id="p2Score">0</strong></div></div>
+      <div class="skin-toolbar">
+        <div class="skin-heading"><span class="mode-kicker">PERSONALISE YOUR PISTOL</span><strong>GUN SKINS</strong><small>Cosmetic only — no gameplay advantage</small></div>
+        <div class="skin-picker-wrap"><span class="skin-preview" id="skinPreview"></span><select id="skinSelect" class="skin-select" aria-label="Choose gun skin">
+          <option value="classic">CLASSIC FLAME</option><option value="ice">ARCTIC ICE</option><option value="toxic">TOXIC GREEN</option><option value="royal">ROYAL PURPLE</option><option value="gold">24K GOLD</option><option value="stealth">STEALTH BLACK</option>
+        </select><button class="skin-equip" id="equipSkinBtn" type="button">EQUIP SKIN</button></div>
+      </div>
       <div class="canvas-wrap"><canvas id="gameCanvas" width="1800" height="1000"></canvas><div class="canvas-hint" id="canvasHint">ONE BUTTON DUEL • PRESS SPACE TO FIRE</div></div>
       <div class="controls"><span><kbd>SPACE</kbd> FIRE / PLAY</span><span>GUNS AUTO-AIM <small>NO OTHER KEYS NEEDED</small></span></div>
       <button class="mobile-fire-btn" id="mobileFireBtn" type="button" aria-label="Fire">FIRE</button>
