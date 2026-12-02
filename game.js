@@ -3,6 +3,18 @@ const playPanel = $("playPanel"), gameSection = $("gameSection"), roomBox = $("r
 $("playBtn").onclick = () => playPanel.scrollIntoView({behavior:"smooth"});
 $("howBtn").onclick = () => { howSection.classList.toggle("hidden"); howSection.scrollIntoView({behavior:"smooth"}); };
 $("privateBtn").onclick = () => { roomBox.classList.toggle("hidden"); if (!roomBox.classList.contains("hidden")) roomBox.scrollIntoView({behavior:"smooth",block:"center"}); };
+const botButton = $("botBtn");
+if (botButton) {
+  botButton.addEventListener("click", () => {
+    const difficulty = $("botDifficulty")?.value || "medium";
+    playPanel.classList.add("hidden");
+    gameSection.classList.remove("hidden");
+    $("gameModeLabel").textContent = "SOLO AI CHALLENGE — " + difficulty.toUpperCase();
+    $("gameNote").textContent = "You are fighting an AI pistol. Difficulty changes its reaction speed and aiming accuracy.";
+    startBotGame(difficulty);
+    gameSection.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+}
 $("quickBtn").onclick = () => {
   playPanel.classList.add("hidden"); gameSection.classList.remove("hidden");
   $("gameModeLabel").textContent = "RECOIL PHYSICS PRACTICE";
