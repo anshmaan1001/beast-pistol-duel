@@ -110,6 +110,10 @@ $("startOnlineBtn").addEventListener("click", async () => {
 });
 window.addEventListener("beast:win", async (event) => {
   if (!isOnline || !roomChannel) return;
+  // Player 1 (room host) is the single authority for the final result.
+  // This prevents two independently simulated browsers from broadcasting
+  // conflicting winners when their physics frames differ.
+  if (slot !== 1) return;
   const winnerSlot = event.detail?.winnerSlot;
   if (winnerSlot !== 1 && winnerSlot !== 2) return;
   await roomChannel.send({
