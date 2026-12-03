@@ -171,7 +171,7 @@ function fire(i,remote=false){
   const g=guns[i];if(!g||g.hp<=0||g.cooldown>0)return;
   const m=muzzle(g),dir={x:Math.cos(g.angle),y:Math.sin(g.angle)};
   const speed=12.8;
-  bullets.push({x:m.x,y:m.y,vx:dir.x*speed+g.vx*.12,vy:dir.y*speed+g.vy*.12,owner:i,life:105,bounces:1,r:6});
+  bullets.push({x:m.x,y:m.y,vx:dir.x*speed+g.vx*.12,vy:dir.y*speed+g.vy*.12,owner:i,life:105,bounces:1,r:9});
   // Recoil is applied at the muzzle, so an off-centre force also spins the gun.
   const impulse=8.4;
   g.vx-=dir.x*impulse;g.vy-=dir.y*impulse;
@@ -216,7 +216,7 @@ function roundedRect(x,y,w,h,r){
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
 }
 function drawGun(g){
-  ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.scale(.68,.68);
+  ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.scale(1.02,1.02);
   ctx.shadowColor=g.color;ctx.shadowBlur=18;
   // Slide and barrel
   ctx.fillStyle="#111827";roundedRect(-38,-15,88,30,6);
@@ -263,7 +263,7 @@ function draw(){
   guns.forEach(g=>{g.trail.forEach((p,i)=>{ctx.globalAlpha=(i/g.trail.length)*.18;ctx.fillStyle=g.color;ctx.beginPath();ctx.arc(p.x,p.y,3+i*.3,0,TAU);ctx.fill();});ctx.globalAlpha=1;});
   bullets.forEach(b=>{
     ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));
-    ctx.shadowColor=b.owner?"#7cf5ff":"#ffd166";ctx.shadowBlur=16;ctx.fillStyle="#fff8d8";roundedRect(-13,-4.5,26,9,4);ctx.restore();
+    ctx.shadowColor=b.owner?"#7cf5ff":"#ffd166";ctx.shadowBlur=16;ctx.fillStyle="#fff8d8";roundedRect(-20,-7,40,14,6);ctx.restore();
   });
   particles.forEach(p=>{ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,TAU);ctx.fill();});
   ctx.globalAlpha=1;ctx.shadowBlur=0;
@@ -359,7 +359,7 @@ function update(dt){
     if(b.y<60||b.y>FLOOR-4){b.vy*=-.86;b.bounces--;burst(b.x,b.y,"#b6c5d8",4,2);if(b.bounces<0)b.life=0;}
     if(b.x<8||b.x>W-8){b.vx*=-.9;b.bounces--;if(b.bounces<0)b.life=0;}
     const target=guns[1-b.owner];
-    if(!roundOver&&target.hp>0&&Math.hypot(b.x-target.x,b.y-target.y)<31){damage(target,22,b);b.life=0;}
+    if(!roundOver&&target.hp>0&&Math.hypot(b.x-target.x,b.y-target.y)<38){damage(target,22,b);b.life=0;}
   });
   bullets=bullets.filter(b=>b.life>0);
   particles.forEach(p=>{p.x+=p.vx*step;p.y+=p.vy*step;p.vx*=.99;p.vy=p.vy*.99+.045*step;p.life-=step;});
